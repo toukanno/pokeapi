@@ -10,14 +10,13 @@ spec:
       containers:
         - name: load-graphql
           image: hasura/graphql-engine:v2.48.1.cli-migrations-v3@sha256:0eb843017e68ff0e5eb204a29eb1ad11cdd22a3d87cd4e71b97d2b305c94d24d
-          command: ["/bin/hasura-cli"]
+          # CLI が migrations と seeds を作れるよう、空の作業領域へコピーする。
+          command: ["/bin/sh", "-ec"]
           args:
-            - metadata
-            - apply
-            - --endpoint
-            - http://graphql:8080
-            - --project
-            - /mnt/metadata
+            - |
+              workdir="$(mktemp -d)"
+              cp -R /mnt/metadata/. "$workdir/"
+              exec /bin/hasura-cli metadata apply --endpoint http://graphql:8080 --project "$workdir"
           env:
             - name: POKEAPI_CHECKOUT_REF
               $patch: delete
