@@ -1,0 +1,7 @@
+# GitHub Actions 専用。共有ポートを占有せず、疎通確認用の HTTP だけを公開する。
+services:
+  web:
+    ports: !override
+      - "127.0.0.1::80"
+  graphql-engine:
+    ports: !reset []

@@ -58,7 +58,7 @@ jobs:
             - "d3:5f:9d:68:ea:12:9a:42:d3:d3:e1:db:b0:6a:fc:d2"
       - run:
           name: Generate new data, push to PokeAPI/api-data's staging branch, if master open a Pull Request towards PokeAPI/api-data's master branch
-          command: bash -x Resources/scripts/updater.sh
+          command: bash Resources/scripts/updater.sh --approved
 
 workflows:
   version: 2
@@ -66,22 +66,28 @@ workflows:
     jobs:
       - test
       - build
-      - deploy:
+      - approve-deploy:
+          type: approval
           requires:
             - test
             - build
-          filters:
-            branches:
-              only:
-                - master
-                - staging
+          filters: &upstream >-
+            pipeline.project.git_url == "https://github.com/PokeAPI/pokeapi"
+            and (pipeline.git.branch == "master" or pipeline.git.branch == "staging")
+      - deploy:
+          requires: [approve-deploy]
+          filters: *upstream
   weekly:
     jobs:
       - test
       - build
+      - approve-deploy:
+          type: approval
+          requires: [test, build]
+          filters: *upstream
       - deploy:
-          requires:
-            - test
+          requires: [approve-deploy]
+          filters: *upstream
     triggers:
       - schedule:
           cron: "0 0 * * 1"

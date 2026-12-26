@@ -3,6 +3,9 @@ name: Container
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -10,6 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Docker meta
         id: meta
@@ -39,6 +43,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Docker meta
         id: meta
@@ -95,19 +100,28 @@ jobs:
           bash Resources/scripts/wait.sh http://localhost:8001/api/v1/namespaces/pokeapi/services/pokeapi/proxy/api/v2/pal-park-area/5/
       - name: K8s wait for job
         run: |
-          kubectl wait --timeout=600s --for=condition=complete job/load-graphql
+          # 失敗した Pod の状態も記録する。環境変数や Secret 本体は出力しない。
+          if ! kubectl wait --timeout=600s --for=condition=complete job/load-graphql; then
+            kubectl get pods -l job-name=load-graphql -o wide
+            kubectl get events --sort-by=.metadata.creationTimestamp --field-selector type=Warning | tail -20
+            exit 1
+          fi
           last_command=$(kubectl get job -o jsonpath='{.status.succeeded}' load-graphql)
           test "$last_command" -eq 1
       - name: Get GQL output
         run: kubectl logs jobs/load-graphql
   compose:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose-dev.yml:Resources/compose/docker-compose-ci.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Build dev environment
         run: |
-          docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d
+          docker compose up -d
           sleep 30
       - name: Assert containers running
         run: |

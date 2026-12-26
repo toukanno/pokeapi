@@ -3,6 +3,14 @@
 # Runs in CircleCI
 # Generates new data using the latest changes of PokeAPI/pokeapi in order to open a Pull Request towards PokeAPI/api-data
 
+# フォークやローカルからの誤実行を防ぐ。承認は CircleCI のジョブ側で行う。
+set +x
+if [[ ${CIRCLECI:-} != true || ${CIRCLE_PROJECT_USERNAME:-} != PokeAPI ||
+      ${CIRCLE_PROJECT_REPONAME:-} != pokeapi || ${1:-} != --approved ||
+      ( ${CIRCLE_BRANCH:-} != master && ${CIRCLE_BRANCH:-} != staging ) ]]; then
+  echo "This updater is restricted to approved upstream CircleCI jobs." >&2
+  exit 1
+fi
 set -o pipefail
 
 org='PokeAPI'

@@ -1,0 +1,31 @@
+# CI 限定。実行時のインストールと上流ブランチの取得をなくす。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load-graphql
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      containers:
+        - name: load-graphql
+          image: hasura/graphql-engine:v2.48.1.cli-migrations-v3@sha256:0eb843017e68ff0e5eb204a29eb1ad11cdd22a3d87cd4e71b97d2b305c94d24d
+          # CLI が migrations と seeds を作れるよう、空の作業領域へコピーする。
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              workdir="$(mktemp -d)"
+              cp -R /mnt/metadata/. "$workdir/"
+              exec /bin/hasura-cli metadata apply --endpoint http://graphql:8080 --project "$workdir"
+          env:
+            - name: POKEAPI_CHECKOUT_REF
+              $patch: delete
+          volumeMounts:
+            - name: ci-graphql
+              mountPath: /mnt/metadata
+              readOnly: true
+      volumes:
+        - name: ci-graphql
+          hostPath:
+            path: /mnt/ci-graphql
+            type: Directory

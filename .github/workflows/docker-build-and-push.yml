@@ -8,13 +8,18 @@ on:
     tags:
       - '*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
   docker:
+    if: github.repository == 'PokeAPI/pokeapi'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Docker meta
         id: meta
