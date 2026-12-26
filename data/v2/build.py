@@ -17,13 +17,12 @@ import os.path
 import re
 import json
 from django.db import connection
+from data.markup import GROUP_RGX, SUB_RGX, scrub_str
 from pokemon_v2.models import *
 
 # why this way? how about use `__file__`
 DATA_LOCATION = "data/v2/csv/"
 DATA_LOCATION2 = os.path.join(os.path.dirname(__file__), "csv")
-GROUP_RGX = r"\[(.*?)\]\{(.*?)\}"
-SUB_RGX = r"\[.*?\]\{.*?\}"
 
 DB_CURSOR = connection.cursor()
 DB_VENDOR = connection.vendor
@@ -126,32 +125,6 @@ def build_generic(model_classes, file_name, csv_record_to_objects):
 
     for model_class, batch in batches.items():
         model_class.objects.bulk_create(batch)
-
-
-def scrub_str(string):
-    """
-    The purpose of this function is to scrub the weird template mark-up out of strings
-    that Veekun is using for their pokedex.
-    Example:
-        []{move:dragon-tail} will effect the opponents [HP]{mechanic:hp}.
-    Becomes:
-        dragon tail will effect the opponents HP.
-
-    If you find this results in weird strings please take a stab at improving or re-writing.
-    """
-    groups = re.findall(GROUP_RGX, string)
-    for group in groups:
-        if group[0]:
-            sub = group[0]
-        else:
-            sub = group[1].split(":")
-            if len(sub) >= 2:
-                sub = sub[1]
-            else:
-                sub = sub[0]
-            sub = sub.replace("-", " ")
-        string = re.sub(SUB_RGX, sub, string, 1)
-    return string
 
 
 ##############
