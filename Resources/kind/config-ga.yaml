@@ -5,3 +5,7 @@ nodes:
     extraMounts:
       - hostPath: /home/runner/work/pokeapi/pokeapi/data/v2/
         containerPath: /code/pokeapi/data/v2/
+      # CI は検査中のコミットに含まれる定義だけを参照する。
+      - hostPath: /home/runner/work/pokeapi/pokeapi/graphql/v1beta2
+        containerPath: /mnt/ci-graphql
+        readOnly: true
