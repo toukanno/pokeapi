@@ -3,6 +3,9 @@ name: Container
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -10,6 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Docker meta
         id: meta
@@ -39,6 +43,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Docker meta
         id: meta
@@ -105,6 +110,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Build dev environment
         run: |
           docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d

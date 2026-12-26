@@ -3,12 +3,17 @@ name: Database
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   csv:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Lint
         run: |
           set -e
@@ -22,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Generate OpenAPI schema
         run: |
           make install
@@ -32,6 +39,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Start pokeapi
         run: |
@@ -50,6 +58,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          persist-credentials: false
           submodules: recursive
       - name: Build
         run: |
