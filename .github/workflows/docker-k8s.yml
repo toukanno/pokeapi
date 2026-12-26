@@ -112,6 +112,8 @@ jobs:
         run: kubectl logs jobs/load-graphql
   compose:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose-dev.yml:Resources/compose/docker-compose-ci.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -119,7 +121,7 @@ jobs:
           persist-credentials: false
       - name: Build dev environment
         run: |
-          docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d
+          docker compose up -d
           sleep 30
       - name: Assert containers running
         run: |

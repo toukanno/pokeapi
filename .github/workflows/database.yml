@@ -54,6 +54,8 @@ jobs:
         run: curl -Ss http://localhost:8000/api/v2/pokemon/1/ | grep -q 'bulbasaur'
   postgres:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose-dev.yml:Resources/compose/docker-compose-ci.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -62,7 +64,7 @@ jobs:
           submodules: recursive
       - name: Build
         run: |
-          docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d
+          docker compose up -d
           make docker-migrate
           make docker-build-db
       - name: Dump DB
@@ -70,12 +72,14 @@ jobs:
       - name: Copy dump
         run: docker compose cp db:/tmp/pokeapi.dump ./
       - name: Down services
-        run: docker compose -f docker-compose.yml -f docker-compose-dev.yml down -v
+        run: docker compose down -v
       - name: Start services
-        run: docker compose -f docker-compose.yml -f docker-compose-dev.yml up -d
+        run: docker compose up -d
       - name: Import database
         run: |
           docker compose cp ./pokeapi.dump db:/tmp/
           docker compose exec -T -u postgres db sh -c "cd /tmp && pg_restore -h localhost -U ash -d pokeapi pokeapi.dump"
       - name: Test data
-        run: curl -Ss http://localhost/api/v2/pokemon/1/ | grep -q 'bulbasaur'
+        run: |
+          web=$(docker compose port web 80)
+          curl -fsS --retry 5 --retry-connrefused "http://$web/api/v2/pokemon/1/" | grep -q 'bulbasaur'
