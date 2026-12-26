@@ -1,3 +1,10 @@
+> **フォークについて**
+> このリポジトリ（`toukanno/pokeapi`）は PokeAPI のフォークです。本家は [pokeapi/pokeapi](https://github.com/PokeAPI/pokeapi) です。
+> 以下のバッジは本家のものです。著作権表示と [BSD-3-Clause ライセンス](LICENSE.md) を引き継いでいます。
+>
+> 変更は PR でレビューします。このフォークからの Docker 配信、リリース作成、本家データの更新は無効です。
+> Python 3.13 で `python3 -m unittest discover -s tests -v` を実行すると DB を使わずに確認できます。
+
 <br/>
 
 <div align="center">

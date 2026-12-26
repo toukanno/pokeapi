@@ -1,0 +1,35 @@
+name: Fork CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Build Python bytecode
+        run: python3 -W error -m compileall -q config data pokemon_v2 tests manage.py
+      - name: Lint Python indentation and Bash syntax
+        run: |
+          # tabnanny は警告を出しても成功で終了するため、出力も検査する。
+          report=$(python3 -m tabnanny config data pokemon_v2 tests manage.py 2>&1)
+          if [ -n "$report" ]; then
+            printf '%s\n' "$report"
+            exit 1
+          fi
+          bash -n Resources/scripts/updater.sh
+      - name: Run offline tests
+        run: python3 -W error -m unittest discover -s tests -v
